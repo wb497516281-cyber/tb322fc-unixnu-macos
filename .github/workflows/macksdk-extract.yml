@@ -1,0 +1,26 @@
+name: macksdk-extract
+on:
+  workflow_dispatch:
+jobs:
+  extract:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract macOS SDK
+        run: |
+          set -e
+          ls -d /Applications/Xcode*.app
+          SDK=$(ls -d /Applications/Xcode_26.5.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX*.sdk | head -1)
+          echo "SDK=$SDK"
+          ls "$SDK/System/Library/Frameworks/Kernel.framework/Versions/A/Headers/IOKit/hid" | head -20
+          mkdir -p out
+          tar -C "$(dirname "$SDK")" -h -czf out/MacOSX.sdk.tar.gz "$(basename "$SDK")"
+          sha256sum out/MacOSX.sdk.tar.gz > out/MacOSX.sdk.tar.gz.sha256
+          cat out/MacOSX.sdk.tar.gz.sha256
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-sdk
+          path: out/
+          retention-days: 2
