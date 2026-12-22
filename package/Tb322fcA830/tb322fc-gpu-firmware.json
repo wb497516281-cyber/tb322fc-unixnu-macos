@@ -2,7 +2,7 @@
   "schema_version": 1,
   "board": "tb322fc",
   "soc": "SM8750P",
-  "notes": "Verified SHA-256 pins for Lenovo Legion Tab Y700 Gen 4 (TB322FC / elden) Adreno 830 firmware. Vendor binaries are never committed; staged privately at build time via TB322FC_GPU_FW_DIR.",
+  "notes": "Verified SHA-256 pins for Lenovo Legion Tab Y700 Gen 4 (TB322FC / elden) Adreno 830 firmware. Vendor binaries are never committed; staged privately at build time via TB322FC_GPU_FW_DIR. The zap pin was updated by the local fork to the Lenovo-signed gen80000_zap.mbn extracted from the tablet vendor image on ZUXOS 1.5.10.358 (sha256 2e135d89...); the upstream pin 1dc9a3f5... was not present in the .259 or .358 vendor images.",
   "firmware": {
     "files": {
       "gen80000_gmu.bin": {
@@ -29,7 +29,7 @@
       "gen80000_zap.mbn": {
         "source": "qcom/sm8750/gen80000_zap.mbn",
         "bytes": 12088,
-        "sha256": "1dc9a3f5287ee2536a2e584f7740d388c9ea015a92c65e53061e9c18ec1e2532",
+        "sha256": "2e135d891d08f68599cefa8942c3ca3ab87e2351c354e90c299b059817480075",
         "symbol": "native_adreno_zap_image",
         "header": "ZAP"
       }
