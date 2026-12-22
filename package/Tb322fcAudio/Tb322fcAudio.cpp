@@ -276,7 +276,14 @@ bool setupSmmuAndDma()
         IOLog("TB322FC Audio: DMA slice %#llx map failed\n", (unsigned long long)dmaPa);
         return false;
     }
-    bzero(reinterpret_cast<void *>(gDma.va), kDmaBytes);
+    // Zero the slice with plain volatile stores. bzero() on this write-combined (device) mapping makes XNU's
+    // optimized memset issue cache-maintenance ops (dc cvac) on the range, which aborts with an
+    // "Unaligned kernel data abort" panic on this SoC (ESR 0x96000061 at pc ...bzero, FAR = gDma.va + 0x40).
+    // Upstream PianoAudio (AudioBoard.cpp dmaSetup) uses the same volatile-store loop for its slice.
+    volatile uint64_t *z = reinterpret_cast<volatile uint64_t *>(gDma.va);
+    for (uint64_t i = 0; i < kDmaBytes / 8u; ++i) {
+        z[i] = 0;
+    }
     dsb();
     gDmaReady = true;
     return gSmmuReady && gDmaReady;
@@ -566,7 +573,12 @@ void runPlaybackSession()
                 int16_t *dst = reinterpret_cast<int16_t *>(gDma.va + slotOff);
                 const uint32_t got = fifoPop(dst, kPeriodFrames);
                 if (got < kPeriodFrames) {
-                    bzero(dst + got * 2u, (kPeriodFrames - got) * 4u);
+                    // Same as setupSmmuAndDma(): no bzero/memset on the write-combined DMA mapping.
+                    volatile int16_t *rest = reinterpret_cast<volatile int16_t *>(dst + got * 2u);
+                    const uint32_t restSamples = (kPeriodFrames - got) * 4u / sizeof(int16_t);
+                    for (uint32_t i = 0; i < restSamples; ++i) {
+                        rest[i] = 0;
+                    }
                 }
                 dsb();
 
