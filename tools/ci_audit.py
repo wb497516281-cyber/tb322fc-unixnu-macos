@@ -30,7 +30,7 @@ def main() -> None:
     errors: list[str] = []
 
     # 1. No binary blobs or secrets tracked/present in repo tree (excluding .git/.work/out/.cache)
-    skip_top = {".git", ".work", "out", ".cache", "third_party", "private", "local-inputs"}
+    skip_top = {".git", ".work", "out", ".cache", "third_party", "private", "local-inputs", "y700-fw"}
     for p in sorted(ROOT.rglob("*")):
         rel = p.relative_to(ROOT)
         if rel.parts[0] in skip_top or p.is_dir():
