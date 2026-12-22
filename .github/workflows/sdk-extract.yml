@@ -1,0 +1,29 @@
+name: sdk-extract
+on: workflow_dispatch
+jobs:
+  extract:
+    runs-on: macos-26
+    steps:
+      - name: list
+        run: |
+          echo "DEV=$(xcode-select -p)"
+          ls /Applications | grep -i xcode || true
+          xcodebuild -version || true
+          ls -d /Applications/Xcode*.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/* 2>/dev/null || true
+          ls /Library/Developer/KDKs 2>/dev/null || echo no-kdk-dir
+          ls /Library/Developer 2>/dev/null || true
+      - name: pack
+        run: |
+          set -e
+          SDK=$(ls -d /Applications/Xcode*.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk | head -1)
+          echo "SDK=$SDK"
+          mkdir -p out
+          tar -C "$(dirname "$SDK")" -czf out/iPhoneOS26.5.sdk.tar.gz "$(basename "$SDK")"
+          sha256sum out/iPhoneOS26.5.sdk.tar.gz
+          ls -la out
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-sdk
+          path: out/iPhoneOS26.5.sdk.tar.gz
+          retention-days: 2
