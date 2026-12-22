@@ -18,7 +18,7 @@ jobs:
           SDK=$(ls -d /Applications/Xcode*.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk | head -1)
           echo "SDK=$SDK"
           mkdir -p out
-          tar -C "$(dirname "$SDK")" -czf out/iPhoneOS26.5.sdk.tar.gz "$(basename "$SDK")"
+          ls -la "$(dirname "$SDK")" | head; tar -C "$(dirname "$SDK")" -h -czf out/iPhoneOS26.5.sdk.tar.gz "$(basename "$SDK")"
           sha256sum out/iPhoneOS26.5.sdk.tar.gz
           ls -la out
       - name: upload
