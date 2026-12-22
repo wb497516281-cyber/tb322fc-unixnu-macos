@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
-// Lenovo Legion Tab Y700 Gen 4 (TB322FC / elden, SM8750P, 16 GB RAM)
+// Lenovo Legion Tab Y700 Gen 4 (TB322FC / elden, SM8750P).
+// The 12 GB SKU (hwboardid TB322FC_SM8750P_12+256) has a 9 GiB contiguous high
+// DDR window; the 16 GB SKU has a 13 GiB one.
 // device tree for UniXNU macOS 27.3 (26C5035r).
 
 /dts-v1/;
@@ -10,12 +12,13 @@
 	model = "Lenovo Legion Tab Y700 Gen 4";
 	compatible = "lenovo,elden", "qcom,sm8750";
 
-	// 13 GiB contiguous hole-free high DDR window (0x8c0000000..0xc00000000)
-	// on 16 GB TB322FC units. DarwinBoot owns a 0x33fe00000 window inside this
+	// 9 GiB contiguous hole-free high DDR window (0x8c0000000..0xb00000000)
+	// on 12 GB TB322FC units. 16 GB units extend the same window by another
+	// 4 GiB to 0xc00000000. DarwinBoot owns a contiguous window inside this
 	// span and publishes firmware reservations and outside RAM via /chosen.
 	memory@8c0000000 {
 		device_type = "memory";
-		reg = <0x8 0xc0000000 0x3 0x40000000>;
+		reg = <0x8 0xc0000000 0x2 0x40000000>;
 	};
 
 	chosen {
